@@ -12,6 +12,9 @@ import { Textarea } from "@/components/ui/textarea";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Loader2, Sparkles, Trash2, Plus } from "lucide-react";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { apiRequest } from "@/lib/queryClient";
+import { News } from "@shared/schema";
 
 export default function Admin() {
   const { user } = useAuth();
@@ -30,9 +33,10 @@ export default function Admin() {
       </div>
 
       <Tabs defaultValue="offers" className="w-full">
-        <TabsList className="grid w-full grid-cols-2 mb-8">
+        <TabsList className="grid w-full grid-cols-3 mb-8">
           <TabsTrigger value="offers">Управление офферами</TabsTrigger>
           <TabsTrigger value="articles">Генератор статей</TabsTrigger>
+          <TabsTrigger value="news">Управление новостями</TabsTrigger>
         </TabsList>
         
         <TabsContent value="offers">
@@ -42,8 +46,152 @@ export default function Admin() {
         <TabsContent value="articles">
           <ArticleGenerator />
         </TabsContent>
+
+        <TabsContent value="news">
+          <NewsManager />
+        </TabsContent>
       </Tabs>
     </Layout>
+  );
+}
+
+function NewsManager() {
+  const queryClient = useQueryClient();
+  const { data: newsItems } = useQuery<News[]>({ queryKey: ["/api/news"] });
+  const [topic, setTopic] = useState("");
+  const [url, setUrl] = useState("");
+  const [generated, setGenerated] = useState<{title: string, content: string, summary: string, sourceUrl?: string} | null>(null);
+  
+  const generate = useMutation({
+    mutationFn: async (data: { topic: string }) => {
+      const res = await apiRequest("POST", "/api/articles/generate", data);
+      return res.json();
+    },
+    onSuccess: (data) => setGenerated(data)
+  });
+
+  const parse = useMutation({
+    mutationFn: async (data: { url: string }) => {
+      const res = await apiRequest("POST", "/api/news/parse", data);
+      return res.json();
+    },
+    onSuccess: (data) => setGenerated(data)
+  });
+
+  const rewrite = useMutation({
+    mutationFn: async (data: { content: string }) => {
+      const res = await apiRequest("POST", "/api/news/rewrite", data);
+      return res.json();
+    },
+    onSuccess: (data) => {
+      if (generated) setGenerated({ ...generated, content: data.content });
+    }
+  });
+
+  const publish = useMutation({
+    mutationFn: async (data: any) => {
+      const res = await apiRequest("POST", "/api/news", data);
+      return res.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/news"] });
+      setGenerated(null);
+      setTopic("");
+      setUrl("");
+    }
+  });
+
+  const deleteNews = useMutation({
+    mutationFn: async (id: number) => {
+      await apiRequest("DELETE", `/api/news/${id}`);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/news"] });
+    }
+  });
+
+  return (
+    <div className="grid lg:grid-cols-2 gap-8">
+      <div className="space-y-6">
+        <Card>
+          <CardHeader>
+            <CardTitle>Добавить новость</CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <div className="space-y-2">
+              <Label>Ссылка для парсинга</Label>
+              <div className="flex gap-2">
+                <Input value={url} onChange={e => setUrl(e.target.value)} placeholder="https://..." />
+                <Button onClick={() => parse.mutate({ url })} disabled={parse.isPending}>
+                  {parse.isPending ? <Loader2 className="size-4 animate-spin" /> : "Спарсить"}
+                </Button>
+              </div>
+            </div>
+            <div className="relative">
+              <div className="absolute inset-0 flex items-center"><span className="w-full border-t" /></div>
+              <div className="relative flex justify-center text-xs uppercase"><span className="bg-card px-2 text-muted-foreground">ИЛИ</span></div>
+            </div>
+            <div className="space-y-2">
+              <Label>Тема для генерации</Label>
+              <div className="flex gap-2">
+                <Input value={topic} onChange={e => setTopic(e.target.value)} placeholder="О чем новость?" />
+                <Button onClick={() => generate.mutate({ topic })} disabled={generate.isPending}>
+                  {generate.isPending ? <Loader2 className="size-4 animate-spin" /> : <Sparkles className="size-4" />}
+                </Button>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+
+        <div className="space-y-4">
+          <h3 className="font-bold">Последние новости</h3>
+          {newsItems?.map(item => (
+            <div key={item.id} className="bg-card p-4 rounded-xl border flex justify-between items-center">
+              <div className="min-w-0">
+                <div className="font-bold truncate">{item.title}</div>
+                <div className="text-xs text-muted-foreground">{item.category}</div>
+              </div>
+              <Button variant="destructive" size="icon" onClick={() => deleteNews.mutate(item.id)} disabled={deleteNews.isPending}>
+                <Trash2 className="size-4" />
+              </Button>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      {generated && (
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between">
+            <CardTitle>Предпросмотр</CardTitle>
+            <Button variant="outline" size="sm" onClick={() => rewrite.mutate({ content: generated.content })} disabled={rewrite.isPending}>
+              {rewrite.isPending ? <Loader2 className="size-4 animate-spin" /> : "Уникализировать AI"}
+            </Button>
+          </header>
+          <CardContent className="space-y-4">
+            <div className="space-y-2">
+              <Label>Заголовок</Label>
+              <Input value={generated.title} onChange={e => setGenerated({...generated, title: e.target.value})} />
+            </div>
+            <div className="space-y-2">
+              <Label>Краткое описание</Label>
+              <Textarea value={generated.summary} onChange={e => setGenerated({...generated, summary: e.target.value})} />
+            </div>
+            <div className="space-y-2">
+              <Label>Контент (HTML)</Label>
+              <Textarea value={generated.content} onChange={e => setGenerated({...generated, content: e.target.value})} rows={10} />
+            </div>
+            <Button onClick={() => publish.mutate({
+              ...generated,
+              slug: generated.title.toLowerCase().replace(/[^a-z0-9а-яё]+/g, '-'),
+              category: "Новости",
+              isPublished: true
+            })} disabled={publish.isPending} className="w-full bg-green-600 hover:bg-green-700">
+              {publish.isPending ? "Публикация..." : "Опубликовать"}
+            </Button>
+          </CardContent>
+        </Card>
+      )}
+    </div>
   );
 }
 
