@@ -31,13 +31,13 @@ export default function Login() {
       >
         <div className="text-center mb-8">
           <div className="size-12 bg-primary rounded-xl mx-auto mb-4 flex items-center justify-center text-primary-foreground text-2xl font-bold font-display">M</div>
-          <h1 className="text-2xl font-display font-bold">Welcome Back</h1>
-          <p className="text-muted-foreground">Sign in to access your dashboard</p>
+          <h1 className="text-2xl font-display font-bold">С возвращением</h1>
+          <p className="text-muted-foreground">Войдите, чтобы получить доступ к панели</p>
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="space-y-2">
-            <Label htmlFor="username">Username</Label>
+            <Label htmlFor="username">Имя пользователя</Label>
             <Input 
               id="username" 
               value={username} 
@@ -47,7 +47,7 @@ export default function Login() {
             />
           </div>
           <div className="space-y-2">
-            <Label htmlFor="password">Password</Label>
+            <Label htmlFor="password">Пароль</Label>
             <Input 
               id="password" 
               type="password" 
@@ -63,13 +63,13 @@ export default function Login() {
             className="w-full h-12 rounded-xl text-base font-semibold" 
             disabled={login.isPending}
           >
-            {login.isPending ? "Signing in..." : "Sign In"}
+            {login.isPending ? "Вход..." : "Войти"}
           </Button>
         </form>
 
         <div className="mt-6 text-center text-sm">
-          <span className="text-muted-foreground">Don't have an account? </span>
-          <Link href="/register" className="text-primary font-bold hover:underline">Register</Link>
+          <span className="text-muted-foreground">Нет аккаунта? </span>
+          <Link href="/register" className="text-primary font-bold hover:underline">Зарегистрироваться</Link>
         </div>
       </motion.div>
     </div>

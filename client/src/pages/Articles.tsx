@@ -11,8 +11,8 @@ export default function Articles() {
   return (
     <Layout>
       <div className="mb-8">
-        <h1 className="text-3xl font-display font-bold mb-2">Financial Insights</h1>
-        <p className="text-muted-foreground">Expert analysis, guides, and market updates.</p>
+        <h1 className="text-3xl font-display font-bold mb-2">Финансовые статьи</h1>
+        <p className="text-muted-foreground">Экспертная аналитика, руководства и обновления рынка.</p>
       </div>
 
       {isLoading ? (
@@ -38,9 +38,9 @@ export default function Articles() {
                 <div className="p-6 flex flex-col flex-1">
                   <div className="flex items-center gap-2 text-xs text-muted-foreground mb-3">
                     <Calendar className="size-3" />
-                    {article.createdAt && format(new Date(article.createdAt), "MMM d, yyyy")}
+                    {article.createdAt && format(new Date(article.createdAt), "dd.MM.yyyy")}
                     <span>•</span>
-                    <span>By {article.author?.username || "Editor"}</span>
+                    <span>Автор: {article.author?.username || "Редакция"}</span>
                   </div>
                   <h2 className="text-xl font-bold mb-3 group-hover:text-primary transition-colors">
                     {article.title}
@@ -48,7 +48,7 @@ export default function Articles() {
                   <p className="text-muted-foreground line-clamp-3 mb-4 flex-1">
                     {article.summary}
                   </p>
-                  <span className="text-sm font-semibold text-primary group-hover:underline">Read Article →</span>
+                  <span className="text-sm font-semibold text-primary group-hover:underline">Читать далее →</span>
                 </div>
               </motion.article>
             </Link>

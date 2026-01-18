@@ -31,13 +31,13 @@ export default function Register() {
         className="w-full max-w-md bg-card p-8 rounded-3xl shadow-xl border"
       >
         <div className="text-center mb-8">
-          <h1 className="text-2xl font-display font-bold">Create Account</h1>
-          <p className="text-muted-foreground">Join M-etod today</p>
+          <h1 className="text-2xl font-display font-bold">Создать аккаунт</h1>
+          <p className="text-muted-foreground">Присоединяйтесь к M-etod сегодня</p>
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="space-y-2">
-            <Label htmlFor="username">Username</Label>
+            <Label htmlFor="username">Имя пользователя</Label>
             <Input 
               id="username" 
               value={username} 
@@ -58,7 +58,7 @@ export default function Register() {
             />
           </div>
           <div className="space-y-2">
-            <Label htmlFor="password">Password</Label>
+            <Label htmlFor="password">Пароль</Label>
             <Input 
               id="password" 
               type="password" 
@@ -74,13 +74,13 @@ export default function Register() {
             className="w-full h-12 rounded-xl text-base font-semibold" 
             disabled={register.isPending}
           >
-            {register.isPending ? "Creating Account..." : "Sign Up"}
+            {register.isPending ? "Создание аккаунта..." : "Зарегистрироваться"}
           </Button>
         </form>
 
         <div className="mt-6 text-center text-sm">
-          <span className="text-muted-foreground">Already have an account? </span>
-          <Link href="/login" className="text-primary font-bold hover:underline">Login</Link>
+          <span className="text-muted-foreground">Уже есть аккаунт? </span>
+          <Link href="/login" className="text-primary font-bold hover:underline">Войти</Link>
         </div>
       </motion.div>
     </div>

@@ -23,7 +23,7 @@ export default function Home() {
             animate={{ opacity: 1, y: 0 }}
             className="inline-block px-3 py-1 bg-white/50 backdrop-blur rounded-full text-xs font-semibold text-primary mb-4 border border-white/20"
           >
-            Smart Financial Decisions
+            Умные финансовые решения
           </motion.span>
           <motion.h1 
             initial={{ opacity: 0, y: 10 }}
@@ -31,8 +31,8 @@ export default function Home() {
             transition={{ delay: 0.1 }}
             className="font-display font-extrabold text-4xl md:text-6xl mb-6 leading-tight"
           >
-            Find the Best <br/>
-            <span className="text-primary">Financial Solutions</span>
+            Найдите лучшие <br/>
+            <span className="text-primary">финансовые решения</span>
           </motion.h1>
           <motion.p 
             initial={{ opacity: 0, y: 10 }}
@@ -40,7 +40,7 @@ export default function Home() {
             transition={{ delay: 0.2 }}
             className="text-muted-foreground text-lg mb-8 max-w-lg"
           >
-            Compare credit cards, loans, and mortgages. Read expert analysis and join our community.
+            Сравнивайте кредитные карты, кредиты и ипотеку. Читайте экспертную аналитику и присоединяйтесь к нашему сообществу.
           </motion.p>
           <motion.div 
             initial={{ opacity: 0, y: 10 }}
@@ -50,12 +50,12 @@ export default function Home() {
           >
             <Link href="/offers">
               <Button size="lg" className="rounded-xl px-8 shadow-lg shadow-primary/20 hover:shadow-primary/30">
-                View Offers
+                Посмотреть офферы
               </Button>
             </Link>
             <Link href="/articles">
               <Button size="lg" variant="outline" className="rounded-xl px-8 bg-white/50 border-white/40 hover:bg-white">
-                Read News
+                Читать новости
               </Button>
             </Link>
           </motion.div>
@@ -70,12 +70,12 @@ export default function Home() {
       <section className="mb-12">
         <div className="flex justify-between items-end mb-6">
           <div>
-            <h2 className="text-2xl font-bold font-display">Featured Offers</h2>
-            <p className="text-muted-foreground">Handpicked best rates for you</p>
+            <h2 className="text-2xl font-bold font-display">Популярные предложения</h2>
+            <p className="text-muted-foreground">Лучшие ставки специально для вас</p>
           </div>
           <Link href="/offers">
             <Button variant="ghost" className="gap-2 text-primary hover:text-primary/80">
-              See All <ArrowRight className="size-4" />
+              Смотреть все <ArrowRight className="size-4" />
             </Button>
           </Link>
         </div>
@@ -92,13 +92,13 @@ export default function Home() {
               <div className="flex justify-between items-start mb-4">
                 <div className="p-3 bg-secondary rounded-xl text-primary">
                   {/* Category Icons */}
-                  {offer.category === "Credit Cards" && <Wallet className="size-6" />}
-                  {offer.category === "Loans" && <TrendingUp className="size-6" />}
-                  {offer.category === "Mortgages" && <ShieldCheck className="size-6" />}
+                  {offer.category === "Кредитные карты" && <Wallet className="size-6" />}
+                  {offer.category === "Кредиты" && <TrendingUp className="size-6" />}
+                  {offer.category === "Ипотека" && <ShieldCheck className="size-6" />}
                 </div>
                 {offer.isPromoted && (
                   <span className="px-2 py-1 bg-yellow-100 text-yellow-700 text-xs font-bold rounded-lg flex items-center gap-1">
-                    <Star className="size-3 fill-current" /> TOP
+                    <Star className="size-3 fill-current" /> ТОП
                   </span>
                 )}
               </div>
@@ -107,17 +107,17 @@ export default function Home() {
               
               <div className="grid grid-cols-2 gap-4 mb-6">
                 <div>
-                  <div className="text-xs text-muted-foreground">Rate</div>
+                  <div className="text-xs text-muted-foreground">Ставка</div>
                   <div className="font-bold text-primary">{offer.interestRate}</div>
                 </div>
                 <div>
-                  <div className="text-xs text-muted-foreground">Term</div>
+                  <div className="text-xs text-muted-foreground">Срок</div>
                   <div className="font-semibold">{offer.termRange}</div>
                 </div>
               </div>
 
               <a href={offer.link} target="_blank" rel="noopener noreferrer">
-                <Button className="w-full rounded-xl group-hover:bg-primary/90">Apply Now</Button>
+                <Button className="w-full rounded-xl group-hover:bg-primary/90">Оформить сейчас</Button>
               </a>
             </motion.div>
           ))}
@@ -128,12 +128,12 @@ export default function Home() {
       <section>
         <div className="flex justify-between items-end mb-6">
           <div>
-            <h2 className="text-2xl font-bold font-display">Latest Insights</h2>
-            <p className="text-muted-foreground">Market news and financial tips</p>
+            <h2 className="text-2xl font-bold font-display">Последние статьи</h2>
+            <p className="text-muted-foreground">Новости рынка и финансовые советы</p>
           </div>
           <Link href="/articles">
             <Button variant="ghost" className="gap-2 text-primary hover:text-primary/80">
-              Read Blog <ArrowRight className="size-4" />
+              Перейти в блог <ArrowRight className="size-4" />
             </Button>
           </Link>
         </div>

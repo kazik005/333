@@ -10,8 +10,8 @@ export default function Forum() {
   return (
     <Layout>
       <div className="mb-8">
-        <h1 className="text-3xl font-display font-bold mb-2">Community Forum</h1>
-        <p className="text-muted-foreground">Discuss strategies, ask questions, and help others.</p>
+        <h1 className="text-3xl font-display font-bold mb-2">Форум сообщества</h1>
+        <p className="text-muted-foreground">Обсуждайте стратегии, задавайте вопросы и помогайте другим.</p>
       </div>
 
       {isLoading ? (

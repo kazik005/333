@@ -20,10 +20,10 @@ export function Layout({ children }: { children: React.ReactNode }) {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
   const navItems = [
-    { label: "Home", href: "/", icon: LayoutDashboard },
-    { label: "Offers", href: "/offers", icon: Wallet },
-    { label: "Articles", href: "/articles", icon: BookOpen },
-    { label: "Forum", href: "/forum", icon: MessageSquare },
+    { label: "Главная", href: "/", icon: LayoutDashboard },
+    { label: "Офферы", href: "/offers", icon: Wallet },
+    { label: "Статьи", href: "/articles", icon: BookOpen },
+    { label: "Форум", href: "/forum", icon: MessageSquare },
   ];
 
   return (
@@ -68,23 +68,23 @@ export function Layout({ children }: { children: React.ReactNode }) {
                     <Link href="/admin">
                       <DropdownMenuItem className="cursor-pointer">
                         <Settings className="mr-2 size-4" />
-                        Admin Panel
+                        Панель управления
                       </DropdownMenuItem>
                     </Link>
                   )}
                   <DropdownMenuItem onClick={() => logout.mutate()} className="text-destructive cursor-pointer">
                     <LogOut className="mr-2 size-4" />
-                    Logout
+                    Выйти
                   </DropdownMenuItem>
                 </DropdownMenuContent>
               </DropdownMenu>
             ) : (
               <div className="flex items-center gap-2">
                 <Link href="/login">
-                  <Button variant="ghost" size="sm">Login</Button>
+                  <Button variant="ghost" size="sm">Войти</Button>
                 </Link>
                 <Link href="/register">
-                  <Button size="sm">Get Started</Button>
+                  <Button size="sm">Начать</Button>
                 </Link>
               </div>
             )}
@@ -114,7 +114,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
                   <Link href="/calculator" onClick={() => setIsMobileMenuOpen(false)}>
                     <span className="flex items-center gap-3 px-4 py-3 rounded-lg text-sm font-medium hover:bg-muted">
                       <Calculator className="size-5" />
-                      Calculator
+                      Калькулятор
                     </span>
                   </Link>
                 </div>
@@ -150,18 +150,18 @@ export function Layout({ children }: { children: React.ReactNode }) {
                 <div className="p-2 bg-primary/10 rounded-lg text-primary">
                   <Calculator className="size-5" />
                 </div>
-                <h3 className="font-display font-semibold text-lg">Quick Calc</h3>
+                <h3 className="font-display font-semibold text-lg">Быстрый расчет</h3>
               </div>
               <CreditCalculator compact />
             </div>
             
             <div className="bg-gradient-to-br from-primary to-violet-600 rounded-2xl p-6 text-white shadow-lg">
-              <h3 className="font-display font-bold text-xl mb-2">Need Help?</h3>
+              <h3 className="font-display font-bold text-xl mb-2">Нужна помощь?</h3>
               <p className="text-white/80 text-sm mb-4">
-                Our experts are ready to help you choose the best financial product.
+                Наши эксперты помогут вам выбрать лучший финансовый продукт.
               </p>
               <Button variant="secondary" className="w-full text-primary font-semibold">
-                Contact Support
+                Связаться с нами
               </Button>
             </div>
           </aside>
@@ -170,7 +170,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
 
       <footer className="border-t py-12 bg-muted/30">
         <div className="container mx-auto px-4 text-center text-muted-foreground text-sm">
-          <p>© 2024 M-etod Financial Portal. All rights reserved.</p>
+          <p>© 2024 Финансовый портал M-etod. Все права защищены.</p>
         </div>
       </footer>
     </div>

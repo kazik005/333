@@ -28,13 +28,13 @@ export function CreditCalculator({ compact = false }: CreditCalculatorProps) {
 
   return (
     <div className={`space-y-6 ${compact ? '' : 'p-6 bg-card rounded-2xl border shadow-sm'}`}>
-      {!compact && <h2 className="font-display font-bold text-2xl">Credit Calculator</h2>}
+      {!compact && <h2 className="font-display font-bold text-2xl">Кредитный калькулятор</h2>}
       
       <div className="space-y-4">
         <div className="space-y-2">
           <div className="flex justify-between text-sm">
-            <Label>Loan Amount</Label>
-            <span className="font-mono font-medium">${amount.toLocaleString()}</span>
+            <Label>Сумма кредита</Label>
+            <span className="font-mono font-medium">{amount.toLocaleString()} ₽</span>
           </div>
           <Slider
             value={[amount]}
@@ -54,8 +54,8 @@ export function CreditCalculator({ compact = false }: CreditCalculatorProps) {
 
         <div className="space-y-2">
           <div className="flex justify-between text-sm">
-            <Label>Term (Months)</Label>
-            <span className="font-mono font-medium">{term} months</span>
+            <Label>Срок (мес)</Label>
+            <span className="font-mono font-medium">{term} мес</span>
           </div>
           <Slider
             value={[term]}
@@ -69,7 +69,7 @@ export function CreditCalculator({ compact = false }: CreditCalculatorProps) {
 
         <div className="space-y-2">
           <div className="flex justify-between text-sm">
-            <Label>Interest Rate (%)</Label>
+            <Label>Ставка (%)</Label>
             <span className="font-mono font-medium">{rate}%</span>
           </div>
           <Slider
@@ -85,36 +85,36 @@ export function CreditCalculator({ compact = false }: CreditCalculatorProps) {
 
       <div className="pt-4 border-t space-y-3">
         <div className="flex justify-between items-center">
-          <span className="text-muted-foreground text-sm">Monthly Pay</span>
+          <span className="text-muted-foreground text-sm">Ежемесячный платеж</span>
           <motion.span 
             key={monthlyPayment}
             initial={{ scale: 1.1, color: "var(--primary)" }}
             animate={{ scale: 1, color: "var(--foreground)" }}
             className="font-display font-bold text-2xl"
           >
-            ${Math.round(monthlyPayment).toLocaleString()}
+            {Math.round(monthlyPayment).toLocaleString()} ₽
           </motion.span>
         </div>
         
         {!compact && (
           <>
             <div className="flex justify-between text-sm">
-              <span className="text-muted-foreground">Total Interest</span>
+              <span className="text-muted-foreground">Переплата</span>
               <span className="font-mono text-destructive font-medium">
-                +${Math.round(totalInterest).toLocaleString()}
+                +{Math.round(totalInterest).toLocaleString()} ₽
               </span>
             </div>
             <div className="flex justify-between text-sm">
-              <span className="text-muted-foreground">Total Payment</span>
+              <span className="text-muted-foreground">Общая сумма</span>
               <span className="font-mono font-medium">
-                ${Math.round(totalPayment).toLocaleString()}
+                {Math.round(totalPayment).toLocaleString()} ₽
               </span>
             </div>
           </>
         )}
       </div>
 
-      <Button className="w-full bg-primary hover:bg-primary/90">Apply for Loan</Button>
+      <Button className="w-full bg-primary hover:bg-primary/90">Оформить кредит</Button>
     </div>
   );
 }
