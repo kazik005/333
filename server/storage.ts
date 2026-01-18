@@ -1,38 +1,196 @@
-import { type User, type InsertUser } from "@shared/schema";
-import { randomUUID } from "crypto";
-
-// modify the interface with any CRUD methods
-// you might need
+import { 
+  users, offers, articles, forumCategories, forumTopics, forumPosts, currencyRates,
+  type User, type InsertUser, type Offer, type InsertOffer, type Article, type InsertArticle,
+  type ForumCategory, type ForumTopic, type ForumPost, type CurrencyRate
+} from "@shared/schema";
+import { db } from "./db";
+import { eq, desc } from "drizzle-orm";
 
 export interface IStorage {
-  getUser(id: string): Promise<User | undefined>;
+  // Users
+  getUser(id: number): Promise<User | undefined>;
   getUserByUsername(username: string): Promise<User | undefined>;
   createUser(user: InsertUser): Promise<User>;
+
+  // Offers
+  getOffers(category?: string): Promise<Offer[]>;
+  getOffer(id: number): Promise<Offer | undefined>;
+  createOffer(offer: InsertOffer): Promise<Offer>;
+  updateOffer(id: number, updates: Partial<InsertOffer>): Promise<Offer>;
+  deleteOffer(id: number): Promise<void>;
+
+  // Articles
+  getArticles(): Promise<(Article & { author: User | null })[]>;
+  getArticle(slug: string): Promise<(Article & { author: User | null }) | undefined>;
+  createArticle(article: InsertArticle): Promise<Article>;
+  updateArticle(id: number, updates: Partial<InsertArticle>): Promise<Article>;
+  deleteArticle(id: number): Promise<void>;
+
+  // Forum
+  getForumCategories(): Promise<ForumCategory[]>;
+  getForumTopics(categoryId: number): Promise<(ForumTopic & { author: User })[]>;
+  createForumTopic(topic: { title: string; categoryId: number; authorId: number }): Promise<ForumTopic>;
+  getForumPosts(topicId: number): Promise<(ForumPost & { author: User })[]>;
+  createForumPost(post: { topicId: number; authorId: number; content: string }): Promise<ForumPost>;
+  incrementTopicViews(id: number): Promise<void>;
+
+  // Currency
+  getCurrencyRates(): Promise<CurrencyRate[]>;
+  updateCurrencyRate(pair: string, rate: string): Promise<CurrencyRate>;
 }
 
-export class MemStorage implements IStorage {
-  private users: Map<string, User>;
-
-  constructor() {
-    this.users = new Map();
-  }
-
-  async getUser(id: string): Promise<User | undefined> {
-    return this.users.get(id);
+export class DatabaseStorage implements IStorage {
+  // Users
+  async getUser(id: number): Promise<User | undefined> {
+    const [user] = await db.select().from(users).where(eq(users.id, id));
+    return user;
   }
 
   async getUserByUsername(username: string): Promise<User | undefined> {
-    return Array.from(this.users.values()).find(
-      (user) => user.username === username,
-    );
+    const [user] = await db.select().from(users).where(eq(users.username, username));
+    return user;
   }
 
   async createUser(insertUser: InsertUser): Promise<User> {
-    const id = randomUUID();
-    const user: User = { ...insertUser, id };
-    this.users.set(id, user);
+    const [user] = await db.insert(users).values(insertUser).returning();
     return user;
+  }
+
+  // Offers
+  async getOffers(category?: string): Promise<Offer[]> {
+    if (category) {
+      return db.select().from(offers).where(eq(offers.category, category));
+    }
+    return db.select().from(offers);
+  }
+
+  async getOffer(id: number): Promise<Offer | undefined> {
+    const [offer] = await db.select().from(offers).where(eq(offers.id, id));
+    return offer;
+  }
+
+  async createOffer(insertOffer: InsertOffer): Promise<Offer> {
+    const [offer] = await db.insert(offers).values(insertOffer).returning();
+    return offer;
+  }
+
+  async updateOffer(id: number, updates: Partial<InsertOffer>): Promise<Offer> {
+    const [offer] = await db.update(offers).set(updates).where(eq(offers.id, id)).returning();
+    return offer;
+  }
+
+  async deleteOffer(id: number): Promise<void> {
+    await db.delete(offers).where(eq(offers.id, id));
+  }
+
+  // Articles
+  async getArticles(): Promise<(Article & { author: User | null })[]> {
+    const result = await db.select({
+      article: articles,
+      author: users
+    })
+    .from(articles)
+    .leftJoin(users, eq(articles.authorId, users.id))
+    .orderBy(desc(articles.createdAt));
+
+    return result.map(r => ({ ...r.article, author: r.author }));
+  }
+
+  async getArticle(slug: string): Promise<(Article & { author: User | null }) | undefined> {
+    const [result] = await db.select({
+      article: articles,
+      author: users
+    })
+    .from(articles)
+    .leftJoin(users, eq(articles.authorId, users.id))
+    .where(eq(articles.slug, slug));
+
+    if (!result) return undefined;
+    return { ...result.article, author: result.author };
+  }
+
+  async createArticle(insertArticle: InsertArticle): Promise<Article> {
+    const [article] = await db.insert(articles).values(insertArticle).returning();
+    return article;
+  }
+
+  async updateArticle(id: number, updates: Partial<InsertArticle>): Promise<Article> {
+    const [article] = await db.update(articles).set(updates).where(eq(articles.id, id)).returning();
+    return article;
+  }
+
+  async deleteArticle(id: number): Promise<void> {
+    await db.delete(articles).where(eq(articles.id, id));
+  }
+
+  // Forum
+  async getForumCategories(): Promise<ForumCategory[]> {
+    return db.select().from(forumCategories).orderBy(forumCategories.order);
+  }
+
+  async getForumTopics(categoryId: number): Promise<(ForumTopic & { author: User })[]> {
+    const result = await db.select({
+      topic: forumTopics,
+      author: users
+    })
+    .from(forumTopics)
+    .innerJoin(users, eq(forumTopics.authorId, users.id))
+    .where(eq(forumTopics.categoryId, categoryId))
+    .orderBy(desc(forumTopics.createdAt));
+
+    return result.map(r => ({ ...r.topic, author: r.author }));
+  }
+
+  async createForumTopic(topic: { title: string; categoryId: number; authorId: number }): Promise<ForumTopic> {
+    const [newTopic] = await db.insert(forumTopics).values(topic).returning();
+    return newTopic;
+  }
+
+  async getForumPosts(topicId: number): Promise<(ForumPost & { author: User })[]> {
+    const result = await db.select({
+      post: forumPosts,
+      author: users
+    })
+    .from(forumPosts)
+    .innerJoin(users, eq(forumPosts.authorId, users.id))
+    .where(eq(forumPosts.topicId, topicId))
+    .orderBy(forumPosts.createdAt);
+
+    return result.map(r => ({ ...r.post, author: r.author }));
+  }
+
+  async createForumPost(post: { topicId: number; authorId: number; content: string }): Promise<ForumPost> {
+    const [newPost] = await db.insert(forumPosts).values(post).returning();
+    return newPost;
+  }
+
+  async incrementTopicViews(id: number): Promise<void> {
+    // Basic increment, could be improved with raw SQL
+    const [topic] = await db.select().from(forumTopics).where(eq(forumTopics.id, id));
+    if (topic) {
+      await db.update(forumTopics).set({ views: (topic.views || 0) + 1 }).where(eq(forumTopics.id, id));
+    }
+  }
+
+  // Currency
+  async getCurrencyRates(): Promise<CurrencyRate[]> {
+    return db.select().from(currencyRates);
+  }
+
+  async updateCurrencyRate(pair: string, rate: string): Promise<CurrencyRate> {
+    // Upsert equivalent
+    const existing = await db.select().from(currencyRates).where(eq(currencyRates.pair, pair));
+    if (existing.length > 0) {
+      const [updated] = await db.update(currencyRates)
+        .set({ rate: rate, updatedAt: new Date() })
+        .where(eq(currencyRates.pair, pair))
+        .returning();
+      return updated;
+    } else {
+      const [created] = await db.insert(currencyRates).values({ pair, rate }).returning();
+      return created;
+    }
   }
 }
 
-export const storage = new MemStorage();
+export const storage = new DatabaseStorage();

@@ -4,13 +4,42 @@ import { QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import NotFound from "@/pages/not-found";
+import Home from "@/pages/Home";
+import Offers from "@/pages/Offers";
+import Articles from "@/pages/Articles";
+import ArticleDetail from "@/pages/ArticleDetail";
+import Forum from "@/pages/Forum";
+import ForumTopic from "@/pages/ForumTopic";
+import Login from "@/pages/Login";
+import Register from "@/pages/Register";
+import Admin from "@/pages/Admin";
+import { CreditCalculator } from "@/components/CreditCalculator";
+import { Layout } from "@/components/Layout";
+
+function CalculatorPage() {
+  return (
+    <Layout>
+      <div className="max-w-2xl mx-auto py-12">
+        <CreditCalculator />
+      </div>
+    </Layout>
+  );
+}
 
 function Router() {
   return (
     <Switch>
-      {/* Add pages below */}
-      {/* <Route path="/" component={Home}/> */}
-      {/* Fallback to 404 */}
+      <Route path="/" component={Home} />
+      <Route path="/offers" component={Offers} />
+      <Route path="/articles" component={Articles} />
+      <Route path="/articles/:slug" component={ArticleDetail} />
+      <Route path="/forum" component={Forum} />
+      <Route path="/forum/:categoryId" component={ForumTopic} />
+      <Route path="/forum/topic/:topicId" component={ForumTopic} />
+      <Route path="/calculator" component={CalculatorPage} />
+      <Route path="/login" component={Login} />
+      <Route path="/register" component={Register} />
+      <Route path="/admin" component={Admin} />
       <Route component={NotFound} />
     </Switch>
   );
