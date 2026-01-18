@@ -1,6 +1,7 @@
 import { 
-  users, offers, articles, forumCategories, forumTopics, forumPosts, currencyRates,
+  users, offers, articles, news, forumCategories, forumTopics, forumPosts, currencyRates,
   type User, type InsertUser, type Offer, type InsertOffer, type Article, type InsertArticle,
+  type News, type InsertNews,
   type ForumCategory, type ForumTopic, type ForumPost, type CurrencyRate
 } from "@shared/schema";
 import { db } from "./db";
@@ -25,6 +26,13 @@ export interface IStorage {
   createArticle(article: InsertArticle): Promise<Article>;
   updateArticle(id: number, updates: Partial<InsertArticle>): Promise<Article>;
   deleteArticle(id: number): Promise<void>;
+
+  // News
+  getNews(): Promise<News[]>;
+  getNewsItem(slug: string): Promise<News | undefined>;
+  createNews(news: InsertNews): Promise<News>;
+  updateNews(id: number, updates: Partial<InsertNews>): Promise<News>;
+  deleteNews(id: number): Promise<void>;
 
   // Forum
   getForumCategories(): Promise<ForumCategory[]>;
@@ -121,6 +129,30 @@ export class DatabaseStorage implements IStorage {
 
   async deleteArticle(id: number): Promise<void> {
     await db.delete(articles).where(eq(articles.id, id));
+  }
+
+  // News
+  async getNews(): Promise<News[]> {
+    return db.select().from(news).orderBy(desc(news.createdAt));
+  }
+
+  async getNewsItem(slug: string): Promise<News | undefined> {
+    const [item] = await db.select().from(news).where(eq(news.slug, slug));
+    return item;
+  }
+
+  async createNews(insertNews: InsertNews): Promise<News> {
+    const [item] = await db.insert(news).values(insertNews).returning();
+    return item;
+  }
+
+  async updateNews(id: number, updates: Partial<InsertNews>): Promise<News> {
+    const [item] = await db.update(news).set(updates).where(eq(news.id, id)).returning();
+    return item;
+  }
+
+  async deleteNews(id: number): Promise<void> {
+    await db.delete(news).where(eq(news.id, id));
   }
 
   // Forum

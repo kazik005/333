@@ -85,6 +85,22 @@ export const currencyRates = pgTable("currency_rates", {
   updatedAt: timestamp("updated_at").defaultNow(),
 });
 
+// === NEWS ===
+export const news = pgTable("news", {
+  id: serial("id").primaryKey(),
+  title: text("title").notNull(),
+  slug: text("slug").notNull().unique(),
+  content: text("content").notNull(),
+  summary: text("summary"),
+  imageUrl: text("image_url"),
+  sourceUrl: text("source_url"),
+  category: text("category").notNull(),
+  isPublished: boolean("is_published").default(false),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+export const insertNewsSchema = createInsertSchema(news).omit({ id: true, createdAt: true });
+
 // === TYPES ===
 export type User = typeof users.$inferSelect;
 export type InsertUser = z.infer<typeof insertUserSchema>;
@@ -94,6 +110,9 @@ export type InsertOffer = z.infer<typeof insertOfferSchema>;
 
 export type Article = typeof articles.$inferSelect;
 export type InsertArticle = z.infer<typeof insertArticleSchema>;
+
+export type News = typeof news.$inferSelect;
+export type InsertNews = z.infer<typeof insertNewsSchema>;
 
 export type ForumCategory = typeof forumCategories.$inferSelect;
 export type ForumTopic = typeof forumTopics.$inferSelect;
@@ -108,6 +127,11 @@ export type UpdateOfferRequest = Partial<InsertOffer>;
 export type CreateArticleRequest = InsertArticle;
 export type UpdateArticleRequest = Partial<InsertArticle>;
 export type GenerateArticleRequest = { topic: string; keywords?: string[] };
+
+export type CreateNewsRequest = InsertNews;
+export type UpdateNewsRequest = Partial<InsertNews>;
+export type ParseNewsRequest = { url: string };
+export type RewriteNewsRequest = { content: string };
 
 export type CreateTopicRequest = { title: string; categoryId: number; content: string };
 export type CreatePostRequest = { topicId: number; content: string };

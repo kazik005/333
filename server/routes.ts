@@ -99,6 +99,82 @@ export async function registerRoutes(
     }
   });
 
+  // === NEWS ===
+  app.get("/api/news", async (req, res) => {
+    const news = await storage.getNews();
+    res.json(news);
+  });
+
+  app.get("/api/news/:slug", async (req, res) => {
+    const newsItem = await storage.getNewsItem(req.params.slug);
+    if (!newsItem) return res.status(404).json({ message: "News not found" });
+    res.json(newsItem);
+  });
+
+  app.post("/api/news", async (req, res) => {
+    if (!req.isAuthenticated() || req.user?.role !== "admin") return res.status(401).json({ message: "Unauthorized" });
+    const newsItem = await storage.createNews(req.body);
+    res.status(201).json(newsItem);
+  });
+
+  app.patch("/api/news/:id", async (req, res) => {
+    if (!req.isAuthenticated() || req.user?.role !== "admin") return res.status(401).json({ message: "Unauthorized" });
+    const newsItem = await storage.updateNews(Number(req.params.id), req.body);
+    res.json(newsItem);
+  });
+
+  app.delete("/api/news/:id", async (req, res) => {
+    if (!req.isAuthenticated() || req.user?.role !== "admin") return res.status(401).json({ message: "Unauthorized" });
+    await storage.deleteNews(Number(req.params.id));
+    res.status(204).send();
+  });
+
+  app.post("/api/news/parse", async (req, res) => {
+    if (!req.isAuthenticated() || req.user?.role !== "admin") return res.status(401).json({ message: "Unauthorized" });
+    try {
+      const { url } = req.body;
+      // Basic mock parsing for demonstration
+      // In a real app, use axios + cheerio or similar
+      const result = {
+        title: "Спарсенный заголовок новости",
+        summary: "Краткое содержание новости, полученное путем парсинга.",
+        content: "<p>Полный текст новости, полученный с внешнего ресурса.</p>",
+        sourceUrl: url,
+        category: "Новости рынка"
+      };
+      res.json(result);
+    } catch (err) {
+      res.status(500).json({ message: "Failed to parse news" });
+    }
+  });
+
+  app.post("/api/news/rewrite", async (req, res) => {
+    if (!req.isAuthenticated() || req.user?.role !== "admin") return res.status(401).json({ message: "Unauthorized" });
+    try {
+      const { content } = req.body;
+      const response = await openai.chat.completions.create({
+        model: "gpt-5.1",
+        messages: [
+          {
+            role: "system",
+            content: "You are a financial news editor. Rewrite the following news content in Russian to make it unique and engaging, while preserving all key facts. Return JSON with rewritten_content."
+          },
+          {
+            role: "user",
+            content: content
+          }
+        ],
+        response_format: { type: "json_object" }
+      });
+      
+      const result = JSON.parse(response.choices[0].message.content || "{}");
+      res.json({ content: result.rewritten_content || content });
+    } catch (err) {
+      console.error(err);
+      res.status(500).json({ message: "Failed to rewrite news" });
+    }
+  });
+
   // === FORUM ===
   app.get(api.forum.categories.path, async (req, res) => {
     const categories = await storage.getForumCategories();
