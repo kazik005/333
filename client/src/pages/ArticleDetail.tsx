@@ -23,8 +23,8 @@ export default function ArticleDetail() {
     return (
       <Layout>
         <div className="text-center py-20">
-          <h2 className="text-2xl font-bold mb-2">Article Not Found</h2>
-          <Button onClick={() => window.history.back()}>Go Back</Button>
+          <h2 className="text-2xl font-bold mb-2">Статья не найдена</h2>
+          <Button onClick={() => window.history.back()}>Назад</Button>
         </div>
       </Layout>
     );
@@ -34,7 +34,7 @@ export default function ArticleDetail() {
     <Layout>
       <div className="max-w-3xl mx-auto">
         <Button variant="ghost" onClick={() => window.history.back()} className="mb-6 gap-2">
-          <ArrowLeft className="size-4" /> Back
+          <ArrowLeft className="size-4" /> Назад
         </Button>
 
         <article className="bg-card rounded-3xl p-8 md:p-12 shadow-sm border">
@@ -54,7 +54,7 @@ export default function ArticleDetail() {
                 </div>
                 <span>{article.author?.username}</span>
               </div>
-              <time>{article.createdAt && format(new Date(article.createdAt), "MMMM d, yyyy")}</time>
+              <time>{article.createdAt && format(new Date(article.createdAt), "d MMMM yyyy")}</time>
             </div>
           </header>
 

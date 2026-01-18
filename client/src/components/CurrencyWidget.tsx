@@ -8,7 +8,7 @@ export function CurrencyWidget() {
   return (
     <div className="bg-card rounded-2xl p-6 shadow-sm border">
       <div className="flex items-center justify-between mb-4">
-        <h3 className="font-display font-semibold text-lg">Exchange Rates</h3>
+        <h3 className="font-display font-semibold text-lg">Курсы валют</h3>
         {isLoading && <RefreshCw className="size-4 animate-spin text-muted-foreground" />}
       </div>
 

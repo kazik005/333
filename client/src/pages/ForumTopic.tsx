@@ -49,21 +49,21 @@ function TopicList({ categoryId }: { categoryId: number }) {
   return (
     <Layout>
       <div className="flex justify-between items-center mb-6">
-        <h2 className="text-2xl font-bold font-display">Topics</h2>
+        <h2 className="text-2xl font-bold font-display">Темы</h2>
         {user && (
           <Dialog open={open} onOpenChange={setOpen}>
             <DialogTrigger asChild>
-              <Button>New Topic</Button>
+              <Button>Новая тема</Button>
             </DialogTrigger>
             <DialogContent>
               <DialogHeader>
-                <DialogTitle>Create New Discussion</DialogTitle>
+                <DialogTitle>Создать обсуждение</DialogTitle>
               </DialogHeader>
               <form onSubmit={handleSubmit} className="space-y-4">
-                <Input placeholder="Topic Title" value={title} onChange={e => setTitle(e.target.value)} required />
-                <Textarea placeholder="What's on your mind?" value={content} onChange={e => setContent(e.target.value)} required />
+                <Input placeholder="Заголовок темы" value={title} onChange={e => setTitle(e.target.value)} required />
+                <Textarea placeholder="О чем вы думаете?" value={content} onChange={e => setContent(e.target.value)} required />
                 <Button type="submit" disabled={isPending} className="w-full">
-                  {isPending ? "Creating..." : "Post Topic"}
+                  {isPending ? "Создание..." : "Опубликовать"}
                 </Button>
               </form>
             </DialogContent>
@@ -77,7 +77,7 @@ function TopicList({ categoryId }: { categoryId: number }) {
             <div>
               <a href={`/forum/topic/${topic.id}`} className="font-bold text-lg hover:text-primary hover:underline">{topic.title}</a>
               <div className="text-sm text-muted-foreground mt-1">
-                by {topic.author.username} • {format(new Date(topic.createdAt!), "MMM d")}
+                от {topic.author.username} • {format(new Date(topic.createdAt!), "d MMM")}
               </div>
             </div>
             <div className="flex items-center gap-1 text-muted-foreground text-sm">
@@ -85,7 +85,7 @@ function TopicList({ categoryId }: { categoryId: number }) {
             </div>
           </div>
         ))}
-        {topics?.length === 0 && <p className="text-muted-foreground">No topics yet.</p>}
+        {topics?.length === 0 && <p className="text-muted-foreground">Тем пока нет.</p>}
       </div>
     </Layout>
   );
@@ -106,7 +106,7 @@ function PostList({ topicId }: { topicId: number }) {
 
   return (
     <Layout>
-      <Button variant="ghost" onClick={() => window.history.back()} className="mb-4">Back to Topics</Button>
+      <Button variant="ghost" onClick={() => window.history.back()} className="mb-4">Назад к темам</Button>
       
       <div className="space-y-6 mb-8">
         {isLoading ? <Loader2 className="animate-spin" /> : posts?.map((post, idx) => (
@@ -119,7 +119,7 @@ function PostList({ topicId }: { topicId: number }) {
             <div className="flex-1 bg-card p-4 rounded-xl rounded-tl-none border">
               <div className="flex justify-between items-center mb-2">
                 <span className="font-bold text-sm">{post.author.username}</span>
-                <span className="text-xs text-muted-foreground">{format(new Date(post.createdAt!), "MMM d, h:mm a")}</span>
+                <span className="text-xs text-muted-foreground">{format(new Date(post.createdAt!), "d MMM, HH:mm")}</span>
               </div>
               <p className="whitespace-pre-wrap">{post.content}</p>
             </div>
@@ -129,21 +129,21 @@ function PostList({ topicId }: { topicId: number }) {
 
       {user ? (
         <form onSubmit={handleSubmit} className="bg-card p-4 rounded-xl border">
-          <h3 className="font-bold mb-2">Reply to thread</h3>
+          <h3 className="font-bold mb-2">Ответить в тему</h3>
           <Textarea 
             value={content} 
             onChange={e => setContent(e.target.value)} 
-            placeholder="Write your reply..." 
+            placeholder="Ваш ответ..." 
             className="mb-4 min-h-[100px]"
             required
           />
           <Button type="submit" disabled={isPending}>
-            {isPending ? "Posting..." : "Post Reply"}
+            {isPending ? "Отправка..." : "Отправить ответ"}
           </Button>
         </form>
       ) : (
         <div className="p-4 bg-muted/50 rounded-xl text-center">
-          Please <a href="/login" className="text-primary hover:underline">log in</a> to reply.
+          Пожалуйста, <a href="/login" className="text-primary hover:underline">войдите</a>, чтобы ответить.
         </div>
       )}
     </Layout>

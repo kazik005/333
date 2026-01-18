@@ -150,7 +150,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
                 <div className="p-2 bg-primary/10 rounded-lg text-primary">
                   <Calculator className="size-5" />
                 </div>
-                <h3 className="font-display font-semibold text-lg">Быстрый расчет</h3>
+                <h3 className="font-display font-semibold text-lg">Кредитный калькулятор</h3>
               </div>
               <CreditCalculator compact />
             </div>

@@ -25,14 +25,14 @@ export default function Admin() {
   return (
     <Layout>
       <div className="mb-8">
-        <h1 className="text-3xl font-display font-bold">Admin Dashboard</h1>
-        <p className="text-muted-foreground">Manage content and AI generation.</p>
+        <h1 className="text-3xl font-display font-bold">Панель администратора</h1>
+        <p className="text-muted-foreground">Управление контентом и генерация AI-статей.</p>
       </div>
 
       <Tabs defaultValue="offers" className="w-full">
         <TabsList className="grid w-full grid-cols-2 mb-8">
-          <TabsTrigger value="offers">Manage Offers</TabsTrigger>
-          <TabsTrigger value="articles">Article Generator</TabsTrigger>
+          <TabsTrigger value="offers">Управление офферами</TabsTrigger>
+          <TabsTrigger value="articles">Генератор статей</TabsTrigger>
         </TabsList>
         
         <TabsContent value="offers">
@@ -75,57 +75,57 @@ function OffersManager() {
     <div className="grid lg:grid-cols-2 gap-8">
       <Card>
         <CardHeader>
-          <CardTitle>Add New Offer</CardTitle>
+          <CardTitle>Добавить новый оффер</CardTitle>
         </CardHeader>
         <CardContent>
           <form onSubmit={handleSubmit} className="space-y-4">
             <div className="grid grid-cols-2 gap-4">
               <div className="space-y-2">
-                <Label>Title</Label>
+                <Label>Название</Label>
                 <Input name="title" required />
               </div>
               <div className="space-y-2">
-                <Label>Category</Label>
+                <Label>Категория</Label>
                 <Select name="category" required>
                   <SelectTrigger>
-                    <SelectValue placeholder="Select" />
+                    <SelectValue placeholder="Выберите" />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="Credit Cards">Credit Cards</SelectItem>
-                    <SelectItem value="Loans">Loans</SelectItem>
-                    <SelectItem value="Mortgages">Mortgages</SelectItem>
+                    <SelectItem value="Кредитные карты">Кредитные карты</SelectItem>
+                    <SelectItem value="Кредиты">Кредиты</SelectItem>
+                    <SelectItem value="Ипотека">Ипотека</SelectItem>
                   </SelectContent>
                 </Select>
               </div>
             </div>
             <div className="space-y-2">
-              <Label>Description</Label>
+              <Label>Описание</Label>
               <Textarea name="description" required />
             </div>
             <div className="space-y-2">
-              <Label>Link</Label>
+              <Label>Ссылка</Label>
               <Input name="link" required />
             </div>
             <div className="grid grid-cols-3 gap-4">
               <div className="space-y-2">
-                <Label>Rate</Label>
-                <Input name="interestRate" placeholder="e.g. 5.9%" />
+                <Label>Ставка</Label>
+                <Input name="interestRate" placeholder="напр. 5.9%" />
               </div>
               <div className="space-y-2">
-                <Label>Amount</Label>
-                <Input name="amountRange" placeholder="e.g. 10k-50k" />
+                <Label>Сумма</Label>
+                <Input name="amountRange" placeholder="напр. 10т-50т" />
               </div>
               <div className="space-y-2">
-                <Label>Term</Label>
-                <Input name="termRange" placeholder="e.g. 1-5 yrs" />
+                <Label>Срок</Label>
+                <Input name="termRange" placeholder="напр. 1-5 лет" />
               </div>
             </div>
             <div className="flex items-center gap-2">
               <input type="checkbox" name="isPromoted" id="isPromoted" className="rounded border-gray-300" />
-              <Label htmlFor="isPromoted">Promote this offer</Label>
+              <Label htmlFor="isPromoted">Продвигать этот оффер</Label>
             </div>
             <Button type="submit" disabled={createOffer.isPending} className="w-full">
-              {createOffer.isPending ? "Creating..." : "Create Offer"}
+              {createOffer.isPending ? "Создание..." : "Создать оффер"}
             </Button>
           </form>
         </CardContent>
@@ -167,13 +167,13 @@ function ArticleGenerator() {
 
   const handlePublish = () => {
     if (!generated) return;
-    const slug = generated.title.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+    const slug = generated.title.toLowerCase().replace(/[^a-z0-9а-яё]+/g, '-');
     publish.mutate({
       ...generated,
       slug,
-      category: "Market News",
+      category: "Новости рынка",
       isPublished: true,
-      authorId: 1 // Admin user ID usually
+      authorId: 1
     }, {
       onSuccess: () => {
         setGenerated(null);
@@ -186,22 +186,22 @@ function ArticleGenerator() {
     <div className="grid lg:grid-cols-2 gap-8">
       <Card>
         <CardHeader>
-          <CardTitle>AI Article Generator</CardTitle>
+          <CardTitle>AI Генератор статей</CardTitle>
         </CardHeader>
         <CardContent className="space-y-4">
           <div className="space-y-2">
-            <Label>Topic or Keywords</Label>
+            <Label>Тема или ключевые слова</Label>
             <Input 
               value={topic} 
               onChange={e => setTopic(e.target.value)} 
-              placeholder="e.g. Future of Crypto in 2025" 
+              placeholder="напр. Будущее криптовалют в 2025 году" 
             />
           </div>
           <Button onClick={handleGenerate} disabled={generate.isPending} className="w-full">
             {generate.isPending ? (
-              <><Loader2 className="mr-2 size-4 animate-spin" /> Generating...</>
+              <><Loader2 className="mr-2 size-4 animate-spin" /> Генерация...</>
             ) : (
-              <><Sparkles className="mr-2 size-4" /> Generate Content</>
+              <><Sparkles className="mr-2 size-4" /> Сгенерировать контент</>
             )}
           </Button>
         </CardContent>
@@ -210,19 +210,19 @@ function ArticleGenerator() {
       {generated && (
         <Card>
           <CardHeader>
-            <CardTitle>Preview</CardTitle>
+            <CardTitle>Предпросмотр</CardTitle>
           </CardHeader>
           <CardContent className="space-y-4">
             <div className="space-y-2">
-              <Label>Title</Label>
+              <Label>Заголовок</Label>
               <Input value={generated.title} onChange={e => setGenerated({...generated, title: e.target.value})} />
             </div>
             <div className="space-y-2">
-              <Label>Summary</Label>
+              <Label>Краткое описание</Label>
               <Textarea value={generated.summary} onChange={e => setGenerated({...generated, summary: e.target.value})} />
             </div>
             <div className="space-y-2">
-              <Label>Content (HTML)</Label>
+              <Label>Контент (HTML)</Label>
               <Textarea 
                 value={generated.content} 
                 onChange={e => setGenerated({...generated, content: e.target.value})} 
@@ -230,7 +230,7 @@ function ArticleGenerator() {
               />
             </div>
             <Button onClick={handlePublish} disabled={publish.isPending} className="w-full bg-green-600 hover:bg-green-700">
-              {publish.isPending ? "Publishing..." : "Publish Article"}
+              {publish.isPending ? "Публикация..." : "Опубликовать статью"}
             </Button>
           </CardContent>
         </Card>
