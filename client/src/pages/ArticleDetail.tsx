@@ -37,8 +37,14 @@ export default function ArticleDetail() {
           <ArrowLeft className="size-4" /> Назад
         </Button>
 
-        <article className="bg-card rounded-3xl p-8 md:p-12 shadow-sm border">
-          <header className="mb-8 border-b pb-8">
+        <article className="bg-card rounded-3xl overflow-hidden shadow-sm border">
+          {article.imageUrl && (
+            <div className="w-full h-[400px] overflow-hidden">
+              <img src={article.imageUrl} alt={article.title} className="w-full h-full object-cover" />
+            </div>
+          )}
+          <div className="p-8 md:p-12">
+            <header className="mb-8 border-b pb-8">
             <div className="flex gap-2 mb-4">
               <span className="px-3 py-1 bg-primary/10 text-primary text-xs font-bold rounded-full">
                 {article.category}

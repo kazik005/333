@@ -30,6 +30,11 @@ export default function Articles() {
                 className="group cursor-pointer bg-card rounded-2xl overflow-hidden border shadow-sm hover:shadow-xl transition-all duration-300 h-full flex flex-col"
               >
                 <div className="h-48 bg-muted relative overflow-hidden">
+                  {article.imageUrl ? (
+                    <img src={article.imageUrl} alt={article.title} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
+                  ) : (
+                    <div className="absolute inset-0 bg-gradient-to-br from-primary/20 to-secondary/20" />
+                  )}
                   <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent z-10" />
                   <span className="absolute bottom-4 left-4 z-20 px-3 py-1 bg-primary text-primary-foreground text-xs font-bold rounded-full">
                     {article.category}

@@ -336,7 +336,7 @@ function OffersManager() {
 
 function ArticleGenerator() {
   const [topic, setTopic] = useState("");
-  const [generated, setGenerated] = useState<{title: string, content: string, summary: string} | null>(null);
+  const [generated, setGenerated] = useState<{title: string, content: string, summary: string, imageUrl?: string} | null>(null);
   const generate = useGenerateArticle();
   const publish = useCreateArticle();
 
@@ -354,7 +354,8 @@ function ArticleGenerator() {
       slug,
       category: "Новости рынка",
       isPublished: true,
-      authorId: 1
+      authorId: 1,
+      imageUrl: generated.imageUrl || null
     }, {
       onSuccess: () => {
         setGenerated(null);
@@ -385,13 +386,24 @@ function ArticleGenerator() {
               <><Sparkles className="mr-2 size-4" /> Сгенерировать контент</>
             )}
           </Button>
+          <div className="relative py-4">
+            <div className="absolute inset-0 flex items-center"><span className="w-full border-t" /></div>
+            <div className="relative flex justify-center text-xs uppercase"><span className="bg-card px-2 text-muted-foreground">ИЛИ</span></div>
+          </div>
+          <Button 
+            variant="outline" 
+            className="w-full"
+            onClick={() => setGenerated({ title: "", content: "", summary: "", imageUrl: "" })}
+          >
+            <Plus className="mr-2 h-4 w-4" /> Ввести вручную
+          </Button>
         </CardContent>
       </Card>
 
       {generated && (
         <Card>
           <CardHeader>
-            <CardTitle>Предпросмотр</CardTitle>
+            <CardTitle>Предпросмотр и редактирование</CardTitle>
           </CardHeader>
           <CardContent className="space-y-4">
             <div className="space-y-2">
@@ -408,6 +420,14 @@ function ArticleGenerator() {
                 value={generated.content} 
                 onChange={e => setGenerated({...generated, content: e.target.value})} 
                 rows={10}
+              />
+            </div>
+            <div className="space-y-2">
+              <Label>Ссылка на изображение</Label>
+              <Input 
+                value={generated.imageUrl || ""} 
+                onChange={e => setGenerated({...generated, imageUrl: e.target.value})} 
+                placeholder="https://..."
               />
             </div>
             <Button onClick={handlePublish} disabled={publish.isPending} className="w-full bg-green-600 hover:bg-green-700">
