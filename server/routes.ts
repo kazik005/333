@@ -271,6 +271,21 @@ export async function registerRoutes(
     res.status(201).json(post);
   });
 
+  // === REVIEWS ===
+  app.get("/api/reviews/:targetType/:targetId", async (req, res) => {
+    const reviews = await storage.getReviews(req.params.targetType, Number(req.params.targetId));
+    res.json(reviews);
+  });
+
+  app.post("/api/reviews", async (req, res) => {
+    if (!req.isAuthenticated()) return res.status(401).json({ message: "Unauthorized" });
+    const review = await storage.createReview({
+      ...req.body,
+      userId: (req.user as any).id
+    });
+    res.status(201).json(review);
+  });
+
   // === CURRENCY ===
   app.get(api.currency.get.path, async (req, res) => {
     const rates = await storage.getCurrencyRates();

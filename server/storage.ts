@@ -52,6 +52,10 @@ export interface IStorage {
   // Currency
   getCurrencyRates(): Promise<CurrencyRate[]>;
   updateCurrencyRate(pair: string, rate: string): Promise<CurrencyRate>;
+
+  // Reviews
+  getReviews(targetType: string, targetId: number): Promise<(Review & { user: User })[]>;
+  createReview(review: InsertReview): Promise<Review>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -253,6 +257,26 @@ export class DatabaseStorage implements IStorage {
       const [created] = await db.insert(currencyRates).values({ pair, rate }).returning();
       return created;
     }
+  }
+
+  // Reviews
+  async getReviews(targetType: string, targetId: number): Promise<(Review & { user: User })[]> {
+    const result = await db.select({
+      review: reviews,
+      user: users
+    })
+    .from(reviews)
+    .innerJoin(users, eq(reviews.userId, users.id))
+    .where(eq(reviews.targetType, targetType))
+    .where(eq(reviews.targetId, targetId))
+    .orderBy(desc(reviews.createdAt));
+
+    return result.map(r => ({ ...r.review, user: r.user }));
+  }
+
+  async createReview(insertReview: InsertReview): Promise<Review> {
+    const [review] = await db.insert(reviews).values(insertReview).returning();
+    return review;
   }
 }
 

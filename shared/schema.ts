@@ -119,6 +119,19 @@ export const businessIdeas = pgTable("business_ideas", {
 
 export const insertBusinessIdeaSchema = createInsertSchema(businessIdeas).omit({ id: true, createdAt: true });
 
+// === REVIEWS ===
+export const reviews = pgTable("reviews", {
+  id: serial("id").primaryKey(),
+  userId: integer("user_id").references(() => users.id).notNull(),
+  targetType: text("target_type").notNull(), // 'offer' | 'article'
+  targetId: integer("target_id").notNull(),
+  rating: integer("rating").notNull(),
+  content: text("content").notNull(),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+export const insertReviewSchema = createInsertSchema(reviews).omit({ id: true, createdAt: true });
+
 // === TYPES ===
 export type User = typeof users.$inferSelect;
 export type InsertUser = z.infer<typeof insertUserSchema>;
@@ -134,6 +147,9 @@ export type InsertNews = z.infer<typeof insertNewsSchema>;
 
 export type BusinessIdea = typeof businessIdeas.$inferSelect;
 export type InsertBusinessIdea = z.infer<typeof insertBusinessIdeaSchema>;
+
+export type Review = typeof reviews.$inferSelect;
+export type InsertReview = z.infer<typeof insertReviewSchema>;
 
 export type ForumCategory = typeof forumCategories.$inferSelect;
 export type ForumTopic = typeof forumTopics.$inferSelect;
