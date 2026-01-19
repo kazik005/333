@@ -194,6 +194,10 @@ function NewsManager() {
               <Label>Контент (HTML)</Label>
               <Textarea value={generated.content} onChange={e => setGenerated({...generated, content: e.target.value})} rows={10} />
             </div>
+            <div className="space-y-2">
+              <Label>Ссылка на изображение</Label>
+              <Input value={generated.imageUrl || ""} onChange={e => setGenerated({...generated, imageUrl: e.target.value})} placeholder="https://..." />
+            </div>
             <Button onClick={() => publish.mutate({
               ...generated,
               slug: generated.title.toLowerCase().replace(/[^a-z0-9а-яё]+/g, '-'),
@@ -225,6 +229,7 @@ function OffersManager() {
       interestRate: formData.get("interestRate") as string,
       amountRange: formData.get("amountRange") as string,
       termRange: formData.get("termRange") as string,
+      imageUrl: formData.get("imageUrl") as string || null,
       isPromoted: formData.get("isPromoted") === "on",
     }, {
       onSuccess: () => {
@@ -281,6 +286,10 @@ function OffersManager() {
                 <Label>Срок</Label>
                 <Input name="termRange" placeholder="напр. 1-5 лет" />
               </div>
+            </div>
+            <div className="space-y-2">
+              <Label>Ссылка на изображение</Label>
+              <Input name="imageUrl" placeholder="https://... (необязательно)" />
             </div>
             <div className="flex items-center gap-2">
               <input type="checkbox" name="isPromoted" id="isPromoted" className="rounded border-gray-300" />
