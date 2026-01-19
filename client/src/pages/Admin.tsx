@@ -166,7 +166,7 @@ function NewsManager() {
             <Button variant="outline" size="sm" onClick={() => rewrite.mutate({ content: generated.content })} disabled={rewrite.isPending}>
               {rewrite.isPending ? <Loader2 className="size-4 animate-spin" /> : "Уникализировать AI"}
             </Button>
-          </header>
+          </CardHeader>
           <CardContent className="space-y-4">
             <div className="space-y-2">
               <Label>Заголовок</Label>
