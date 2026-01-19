@@ -4,7 +4,7 @@ import { useAuth } from "@/hooks/use-auth";
 import { motion, AnimatePresence } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
-import { Menu, User, LogOut, Settings, LayoutDashboard, Wallet, BookOpen, MessageSquare, Calculator, Newspaper } from "lucide-react";
+import { Menu, User, LogOut, Settings, LayoutDashboard, Wallet, BookOpen, MessageSquare, Calculator, Newspaper, Lightbulb } from "lucide-react";
 import { CreditCalculator } from "./CreditCalculator";
 import { CurrencyWidget } from "./CurrencyWidget";
 import {
@@ -24,6 +24,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
     { label: "Офферы", href: "/offers", icon: Wallet },
     { label: "Статьи", href: "/articles", icon: BookOpen },
     { label: "Новости", href: "/news", icon: Newspaper },
+    { label: "Идеи для бизнеса", href: "/business-ideas", icon: Lightbulb },
     { label: "Форум", href: "/forum", icon: MessageSquare },
   ];
 

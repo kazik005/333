@@ -14,7 +14,7 @@ import { Loader2, Sparkles, Trash2, Plus } from "lucide-react";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
-import { News } from "@shared/schema";
+import { News, BusinessIdea, ForumCategory } from "@shared/schema";
 
 export default function Admin() {
   const { user } = useAuth();
@@ -33,10 +33,12 @@ export default function Admin() {
       </div>
 
       <Tabs defaultValue="offers" className="w-full">
-        <TabsList className="grid w-full grid-cols-3 mb-8">
+        <TabsList className="grid w-full grid-cols-5 mb-8">
           <TabsTrigger value="offers">Управление офферами</TabsTrigger>
           <TabsTrigger value="articles">Генератор статей</TabsTrigger>
           <TabsTrigger value="news">Управление новостями</TabsTrigger>
+          <TabsTrigger value="business">Бизнес-идеи</TabsTrigger>
+          <TabsTrigger value="forum">Форум</TabsTrigger>
         </TabsList>
         
         <TabsContent value="offers">
@@ -49,6 +51,14 @@ export default function Admin() {
 
         <TabsContent value="news">
           <NewsManager />
+        </TabsContent>
+
+        <TabsContent value="business">
+          <BusinessIdeasManager />
+        </TabsContent>
+
+        <TabsContent value="forum">
+          <ForumManager />
         </TabsContent>
       </Tabs>
     </Layout>
@@ -406,6 +416,168 @@ function ArticleGenerator() {
           </CardContent>
         </Card>
       )}
+    </div>
+  );
+}
+
+function BusinessIdeasManager() {
+  const queryClient = useQueryClient();
+  const { data: ideas } = useQuery<BusinessIdea[]>({ queryKey: ["/api/business-ideas"] });
+  const [topic, setTopic] = useState("");
+  const [url, setUrl] = useState("");
+  const [generated, setGenerated] = useState<Partial<BusinessIdea> | null>(null);
+
+  const generate = useMutation({
+    mutationFn: async (data: { topic: string }) => {
+      const res = await apiRequest("POST", "/api/business-ideas/generate", data);
+      return res.json();
+    },
+    onSuccess: (data) => setGenerated(data)
+  });
+
+  const publish = useMutation({
+    mutationFn: async (data: any) => {
+      const res = await apiRequest("POST", "/api/business-ideas", data);
+      return res.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/business-ideas"] });
+      setGenerated(null);
+      setTopic("");
+      setUrl("");
+    }
+  });
+
+  const deleteIdea = useMutation({
+    mutationFn: async (id: number) => {
+      await apiRequest("DELETE", `/api/business-ideas/${id}`);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/business-ideas"] });
+    }
+  });
+
+  return (
+    <div className="grid lg:grid-cols-2 gap-8">
+      <div className="space-y-6">
+        <Card>
+          <CardHeader><CardTitle>Новая бизнес-идея</CardTitle></CardHeader>
+          <CardContent className="space-y-4">
+            <div className="space-y-2">
+              <Label>Ссылка для парсинга</Label>
+              <div className="flex gap-2">
+                <Input value={url} onChange={e => setUrl(e.target.value)} placeholder="https://..." />
+                <Button variant="outline">Спарсить</Button>
+              </div>
+            </div>
+            <div className="space-y-2">
+              <Label>Тема для AI генерации</Label>
+              <div className="flex gap-2">
+                <Input value={topic} onChange={e => setTopic(e.target.value)} placeholder="напр. Кофейня самообслуживания" />
+                <Button onClick={() => generate.mutate({ topic })} disabled={generate.isPending}>
+                  {generate.isPending ? <Loader2 className="animate-spin" /> : <Sparkles />}
+                </Button>
+              </div>
+            </div>
+            <Button variant="outline" className="w-full" onClick={() => setGenerated({ title: "", content: "", summary: "", category: "Услуги" })}>
+              <Plus className="mr-2" /> Добавить вручную
+            </Button>
+          </CardContent>
+        </Card>
+
+        <div className="space-y-4">
+          <h3 className="font-bold">Последние идеи</h3>
+          {ideas?.map(idea => (
+            <div key={idea.id} className="bg-card p-4 rounded-xl border flex justify-between items-center">
+              <div className="min-w-0">
+                <div className="font-bold truncate">{idea.title}</div>
+                <div className="text-xs text-muted-foreground">{idea.category}</div>
+              </div>
+              <Button variant="destructive" size="icon" onClick={() => deleteIdea.mutate(idea.id)}>
+                <Trash2 className="size-4" />
+              </Button>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      {generated && (
+        <Card>
+          <CardHeader><CardTitle>Редактирование идеи</CardTitle></CardHeader>
+          <CardContent className="space-y-4">
+            <div className="space-y-2">
+              <Label>Заголовок</Label>
+              <Input value={generated.title || ""} onChange={e => setGenerated({...generated, title: e.target.value})} />
+            </div>
+            <div className="grid grid-cols-2 gap-4">
+              <div className="space-y-2">
+                <Label>Инвестиции</Label>
+                <Input value={generated.investmentAmount || ""} onChange={e => setGenerated({...generated, investmentAmount: e.target.value})} />
+              </div>
+              <div className="space-y-2">
+                <Label>Доходность</Label>
+                <Input value={generated.profitability || ""} onChange={e => setGenerated({...generated, profitability: e.target.value})} />
+              </div>
+            </div>
+            <div className="space-y-2">
+              <Label>Контент</Label>
+              <Textarea value={generated.content || ""} onChange={e => setGenerated({...generated, content: e.target.value})} rows={8} />
+            </div>
+            <Button onClick={() => publish.mutate({...generated, slug: generated.title?.toLowerCase().replace(/[^a-z0-9а-яё]+/g, '-'), isPublished: true, category: generated.category || "Услуги"})} className="w-full">Опубликовать</Button>
+          </CardContent>
+        </Card>
+      )}
+    </div>
+  );
+}
+
+function ForumManager() {
+  const queryClient = useQueryClient();
+  const { data: categories } = useQuery<ForumCategory[]>({ queryKey: ["/api/forum/categories"] });
+  const [newCat, setNewCat] = useState({ name: "", description: "" });
+
+  const createCat = useMutation({
+    mutationFn: async (data: any) => {
+      const res = await apiRequest("POST", "/api/forum/categories", data);
+      return res.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/forum/categories"] });
+      setNewCat({ name: "", description: "" });
+    }
+  });
+
+  return (
+    <div className="space-y-8">
+      <Card>
+        <CardHeader><CardTitle>Добавить категорию форума</CardTitle></CardHeader>
+        <CardContent className="space-y-4">
+          <div className="grid grid-cols-2 gap-4">
+            <div className="space-y-2">
+              <Label>Название</Label>
+              <Input value={newCat.name} onChange={e => setNewCat({...newCat, name: e.target.value})} />
+            </div>
+            <div className="space-y-2">
+              <Label>Описание</Label>
+              <Input value={newCat.description} onChange={e => setNewCat({...newCat, description: e.target.value})} />
+            </div>
+          </div>
+          <Button onClick={() => createCat.mutate({...newCat, slug: newCat.name.toLowerCase().replace(/[^a-z0-9а-яё]+/g, '-')})}>Создать</Button>
+        </CardContent>
+      </Card>
+
+      <div className="space-y-4">
+        <h3 className="font-bold">Существующие категории</h3>
+        {categories?.map(cat => (
+          <div key={cat.id} className="bg-card p-4 rounded-xl border flex justify-between items-center">
+            <div>
+              <div className="font-bold">{cat.name}</div>
+              <div className="text-sm text-muted-foreground">{cat.description}</div>
+            </div>
+            <Button variant="outline" size="sm">Редактировать</Button>
+          </div>
+        ))}
+      </div>
     </div>
   );
 }

@@ -77,7 +77,7 @@ export async function registerRoutes(
     try {
       const { topic, keywords } = req.body;
       const response = await openai.chat.completions.create({
-        model: "gpt-5.1",
+        model: "gpt-4o",
         messages: [
           {
             role: "system",
@@ -85,7 +85,7 @@ export async function registerRoutes(
           },
           {
             role: "user",
-            content: `Topic: ${topic}. Keywords: ${keywords?.join(", ")}`
+            content: `Topic: ${topic}. Keywords: ${Array.isArray(keywords) ? keywords.join(", ") : ""}`
           }
         ],
         response_format: { type: "json_object" }
@@ -112,25 +112,25 @@ export async function registerRoutes(
   });
 
   app.post("/api/news", async (req, res) => {
-    if (!req.isAuthenticated() || req.user?.role !== "admin") return res.status(401).json({ message: "Unauthorized" });
+    if (!req.isAuthenticated() || (req.user as any).role !== "admin") return res.status(401).json({ message: "Unauthorized" });
     const newsItem = await storage.createNews(req.body);
     res.status(201).json(newsItem);
   });
 
   app.patch("/api/news/:id", async (req, res) => {
-    if (!req.isAuthenticated() || req.user?.role !== "admin") return res.status(401).json({ message: "Unauthorized" });
+    if (!req.isAuthenticated() || (req.user as any).role !== "admin") return res.status(401).json({ message: "Unauthorized" });
     const newsItem = await storage.updateNews(Number(req.params.id), req.body);
     res.json(newsItem);
   });
 
   app.delete("/api/news/:id", async (req, res) => {
-    if (!req.isAuthenticated() || req.user?.role !== "admin") return res.status(401).json({ message: "Unauthorized" });
+    if (!req.isAuthenticated() || (req.user as any).role !== "admin") return res.status(401).json({ message: "Unauthorized" });
     await storage.deleteNews(Number(req.params.id));
     res.status(204).send();
   });
 
   app.post("/api/news/parse", async (req, res) => {
-    if (!req.isAuthenticated() || req.user?.role !== "admin") return res.status(401).json({ message: "Unauthorized" });
+    if (!req.isAuthenticated() || (req.user as any).role !== "admin") return res.status(401).json({ message: "Unauthorized" });
     try {
       const { url } = req.body;
       // Basic mock parsing for demonstration
@@ -149,11 +149,11 @@ export async function registerRoutes(
   });
 
   app.post("/api/news/rewrite", async (req, res) => {
-    if (!req.isAuthenticated() || req.user?.role !== "admin") return res.status(401).json({ message: "Unauthorized" });
+    if (!req.isAuthenticated() || (req.user as any).role !== "admin") return res.status(401).json({ message: "Unauthorized" });
     try {
       const { content } = req.body;
       const response = await openai.chat.completions.create({
-        model: "gpt-5.1",
+        model: "gpt-4o",
         messages: [
           {
             role: "system",
@@ -175,6 +175,61 @@ export async function registerRoutes(
     }
   });
 
+  // === BUSINESS IDEAS ===
+  app.get("/api/business-ideas", async (req, res) => {
+    const ideas = await storage.getBusinessIdeas();
+    res.json(ideas);
+  });
+
+  app.get("/api/business-ideas/:slug", async (req, res) => {
+    const idea = await storage.getBusinessIdea(req.params.slug);
+    if (!idea) return res.status(404).json({ message: "Idea not found" });
+    res.json(idea);
+  });
+
+  app.post("/api/business-ideas", async (req, res) => {
+    if (!req.isAuthenticated() || (req.user as any).role !== "admin") return res.status(401).json({ message: "Unauthorized" });
+    const idea = await storage.createBusinessIdea(req.body);
+    res.status(201).json(idea);
+  });
+
+  app.delete("/api/business-ideas/:id", async (req, res) => {
+    if (!req.isAuthenticated() || (req.user as any).role !== "admin") return res.status(401).json({ message: "Unauthorized" });
+    await storage.deleteBusinessIdea(Number(req.params.id));
+    res.status(204).send();
+  });
+
+  app.post("/api/business-ideas/generate", async (req, res) => {
+    if (!req.isAuthenticated() || (req.user as any).role !== "admin") return res.status(401).json({ message: "Unauthorized" });
+    try {
+      const { topic } = req.body;
+      const response = await openai.chat.completions.create({
+        model: "gpt-4o",
+        messages: [
+          {
+            role: "system",
+            content: "You are a business consultant. Generate a unique business idea in Russian. Return JSON with title, summary, investmentAmount, profitability, and content (HTML)."
+          },
+          {
+            role: "user",
+            content: `Topic: ${topic}`
+          }
+        ],
+        response_format: { type: "json_object" }
+      });
+      res.json(JSON.parse(response.choices[0].message.content || "{}"));
+    } catch (err) {
+      res.status(500).json({ message: "Failed to generate business idea" });
+    }
+  });
+
+  // === FORUM ADMIN ===
+  app.post("/api/forum/categories", async (req, res) => {
+    if (!req.isAuthenticated() || (req.user as any).role !== "admin") return res.status(401).json({ message: "Unauthorized" });
+    const category = await storage.createForumCategory(req.body);
+    res.status(201).json(category);
+  });
+
   // === FORUM ===
   app.get(api.forum.categories.path, async (req, res) => {
     const categories = await storage.getForumCategories();
@@ -190,12 +245,12 @@ export async function registerRoutes(
     if (!req.isAuthenticated()) return res.status(401).json({ message: "Unauthorized" });
     const topic = await storage.createForumTopic({
       ...req.body,
-      authorId: req.user!.id
+      authorId: (req.user as any).id
     });
     // Create first post
     await storage.createForumPost({
       topicId: topic.id,
-      authorId: req.user!.id,
+      authorId: (req.user as any).id,
       content: req.body.content
     });
     res.status(201).json(topic);
@@ -211,7 +266,7 @@ export async function registerRoutes(
     if (!req.isAuthenticated()) return res.status(401).json({ message: "Unauthorized" });
     const post = await storage.createForumPost({
       ...req.body,
-      authorId: req.user!.id
+      authorId: (req.user as any).id
     });
     res.status(201).json(post);
   });

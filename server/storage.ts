@@ -1,7 +1,7 @@
 import { 
-  users, offers, articles, news, forumCategories, forumTopics, forumPosts, currencyRates,
+  users, offers, articles, news, forumCategories, forumTopics, forumPosts, currencyRates, businessIdeas,
   type User, type InsertUser, type Offer, type InsertOffer, type Article, type InsertArticle,
-  type News, type InsertNews,
+  type News, type InsertNews, type BusinessIdea, type InsertBusinessIdea,
   type ForumCategory, type ForumTopic, type ForumPost, type CurrencyRate
 } from "@shared/schema";
 import { db } from "./db";
@@ -34,8 +34,15 @@ export interface IStorage {
   updateNews(id: number, updates: Partial<InsertNews>): Promise<News>;
   deleteNews(id: number): Promise<void>;
 
+  // Business Ideas
+  getBusinessIdeas(): Promise<BusinessIdea[]>;
+  getBusinessIdea(slug: string): Promise<BusinessIdea | undefined>;
+  createBusinessIdea(idea: InsertBusinessIdea): Promise<BusinessIdea>;
+  deleteBusinessIdea(id: number): Promise<void>;
+
   // Forum
   getForumCategories(): Promise<ForumCategory[]>;
+  createForumCategory(category: { name: string; slug: string; description?: string }): Promise<ForumCategory>;
   getForumTopics(categoryId: number): Promise<(ForumTopic & { author: User })[]>;
   createForumTopic(topic: { title: string; categoryId: number; authorId: number }): Promise<ForumTopic>;
   getForumPosts(topicId: number): Promise<(ForumPost & { author: User })[]>;
@@ -155,9 +162,33 @@ export class DatabaseStorage implements IStorage {
     await db.delete(news).where(eq(news.id, id));
   }
 
+  // Business Ideas
+  async getBusinessIdeas(): Promise<BusinessIdea[]> {
+    return db.select().from(businessIdeas).orderBy(desc(businessIdeas.createdAt));
+  }
+
+  async getBusinessIdea(slug: string): Promise<BusinessIdea | undefined> {
+    const [idea] = await db.select().from(businessIdeas).where(eq(businessIdeas.slug, slug));
+    return idea;
+  }
+
+  async createBusinessIdea(insertIdea: InsertBusinessIdea): Promise<BusinessIdea> {
+    const [idea] = await db.insert(businessIdeas).values(insertIdea).returning();
+    return idea;
+  }
+
+  async deleteBusinessIdea(id: number): Promise<void> {
+    await db.delete(businessIdeas).where(eq(businessIdeas.id, id));
+  }
+
   // Forum
   async getForumCategories(): Promise<ForumCategory[]> {
     return db.select().from(forumCategories).orderBy(forumCategories.order);
+  }
+
+  async createForumCategory(category: { name: string; slug: string; description?: string }): Promise<ForumCategory> {
+    const [newCategory] = await db.insert(forumCategories).values(category).returning();
+    return newCategory;
   }
 
   async getForumTopics(categoryId: number): Promise<(ForumTopic & { author: User })[]> {

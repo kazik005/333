@@ -101,6 +101,24 @@ export const news = pgTable("news", {
 
 export const insertNewsSchema = createInsertSchema(news).omit({ id: true, createdAt: true });
 
+// === BUSINESS IDEAS ===
+export const businessIdeas = pgTable("business_ideas", {
+  id: serial("id").primaryKey(),
+  title: text("title").notNull(),
+  slug: text("slug").notNull().unique(),
+  content: text("content").notNull(),
+  summary: text("summary"),
+  imageUrl: text("image_url"),
+  sourceUrl: text("source_url"),
+  category: text("category").notNull(),
+  investmentAmount: text("investment_amount"), // e.g., "от 100 000 руб."
+  profitability: text("profitability"), // e.g., "20-30% в год"
+  isPublished: boolean("is_published").default(false),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+export const insertBusinessIdeaSchema = createInsertSchema(businessIdeas).omit({ id: true, createdAt: true });
+
 // === TYPES ===
 export type User = typeof users.$inferSelect;
 export type InsertUser = z.infer<typeof insertUserSchema>;
@@ -113,6 +131,9 @@ export type InsertArticle = z.infer<typeof insertArticleSchema>;
 
 export type News = typeof news.$inferSelect;
 export type InsertNews = z.infer<typeof insertNewsSchema>;
+
+export type BusinessIdea = typeof businessIdeas.$inferSelect;
+export type InsertBusinessIdea = z.infer<typeof insertBusinessIdeaSchema>;
 
 export type ForumCategory = typeof forumCategories.$inferSelect;
 export type ForumTopic = typeof forumTopics.$inferSelect;

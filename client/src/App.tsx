@@ -26,6 +26,11 @@ function CalculatorPage() {
   );
 }
 
+import BusinessIdeas from "@/pages/BusinessIdeas";
+import BusinessIdeaDetail from "@/pages/BusinessIdeaDetail";
+import News from "@/pages/News";
+import NewsDetail from "@/pages/NewsDetail";
+
 function Router() {
   return (
     <Switch>
@@ -33,6 +38,10 @@ function Router() {
       <Route path="/offers" component={Offers} />
       <Route path="/articles" component={Articles} />
       <Route path="/articles/:slug" component={ArticleDetail} />
+      <Route path="/news" component={News} />
+      <Route path="/news/:slug" component={NewsDetail} />
+      <Route path="/business-ideas" component={BusinessIdeas} />
+      <Route path="/business-ideas/:slug" component={BusinessIdeaDetail} />
       <Route path="/forum" component={Forum} />
       <Route path="/forum/:categoryId" component={ForumTopic} />
       <Route path="/forum/topic/:topicId" component={ForumTopic} />
