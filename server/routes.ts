@@ -25,8 +25,8 @@ export async function registerRoutes(
 
   // === OFFERS ===
   app.get(api.offers.list.path, async (req, res) => {
-    const category = req.query.category as string | undefined;
-    const offers = await storage.getOffers(category);
+    const category = req.query.category;
+    const offers = await storage.getOffers(typeof category === 'string' ? category : undefined);
     res.json(offers);
   });
 
