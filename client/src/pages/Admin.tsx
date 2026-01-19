@@ -60,7 +60,7 @@ function NewsManager() {
   const { data: newsItems } = useQuery<News[]>({ queryKey: ["/api/news"] });
   const [topic, setTopic] = useState("");
   const [url, setUrl] = useState("");
-  const [generated, setGenerated] = useState<{title: string, content: string, summary: string, sourceUrl?: string} | null>(null);
+  const [generated, setGenerated] = useState<{title: string, content: string, summary: string, imageUrl?: string, sourceUrl?: string} | null>(null);
   
   const generate = useMutation({
     mutationFn: async (data: { topic: string }) => {
@@ -303,7 +303,7 @@ function OffersManager() {
       </Card>
 
       <div className="space-y-4">
-        {offers?.map(offer => (
+        {offers?.map((offer: any) => (
           <div key={offer.id} className="bg-card p-4 rounded-xl border flex justify-between items-center">
             <div>
               <div className="font-bold">{offer.title}</div>
