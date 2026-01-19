@@ -4,6 +4,7 @@ import { Link } from "wouter";
 import { format } from "date-fns";
 import { Loader2, Calendar } from "lucide-react";
 import { motion } from "framer-motion";
+import { Article } from "@shared/schema";
 
 export default function Articles() {
   const { data: articles, isLoading } = useArticles();
@@ -11,7 +12,7 @@ export default function Articles() {
   return (
     <Layout>
       <div className="mb-8">
-        <h1 className="text-3xl font-display font-bold mb-2">Финансовые статьи</h1>
+        <h1 className="text-3xl font-display font-bold mb-2 text-foreground">Финансовые статьи</h1>
         <p className="text-muted-foreground">Экспертная аналитика, руководства и обновления рынка.</p>
       </div>
 
@@ -21,7 +22,7 @@ export default function Articles() {
         </div>
       ) : (
         <div className="grid md:grid-cols-2 gap-8">
-          {articles?.map((article, idx) => (
+          {articles?.map((article: Article & { author?: { username: string } }, idx: number) => (
             <Link key={article.id} href={`/articles/${article.slug}`}>
               <motion.article
                 initial={{ opacity: 0, scale: 0.95 }}
